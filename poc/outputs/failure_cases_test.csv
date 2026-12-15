@@ -1,0 +1,53 @@
+title,fraudulent,prob,type
+Typist/Stenographer,0,0.9951281849539615,false positive
+Payroll Processor,0,0.938860673121296,false positive
+Controls Engineer- Programming & Debug of PLC- Automotive Environment,0,0.922204783953262,false positive
+Controls Engineer- Programming & Debug of PLC- Automotive Environment,0,0.9141896220839051,false positive
+Book Keeper,0,0.739442817334646,false positive
+Assistant Manager,0,0.6987298017523699,false positive
+Keep in touch,0,0.6537940708314501,false positive
+Receptionist,0,0.5961771189226729,false positive
+Accounting Assistant,0,0.3443776995802055,false positive
+Motor Rewinder,0,0.24786252004900836,false positive
+Customer Service Representative,0,0.2364912061969353,false positive
+Commissioned Sales Rep - Nationwide,0,0.20431501725628592,false positive
+Receptionist,1,0.1192862253263748,false negative
+Service Associate,1,0.08504084746245237,false negative
+Accounts Payable Clerk,1,0.04363139701039728,false negative
+ Accounting/Bookkeeping,1,0.041104751056023466,false negative
+Clerical Personnel,1,0.026990200856302007,false negative
+Success is Knocking...,1,0.02332276910975066,false negative
+Military Outreach Consultant (Telecommute),1,0.022458557680377588,false negative
+Office Assistant,1,0.011523678336059872,false negative
+customer service agent,1,0.010829440408500342,false negative
+CUSTOMER SERVICE REPRESENTATIVE,1,0.008746875573351416,false negative
+Service Associate,1,0.007561601540648233,false negative
+Small Business Benefits Consultant,1,0.006342774805106178,false negative
+FULL-TIME opportunity for  Technical Project manager,1,0.005107746996518991,false negative
+5 Guys,1,0.004478376649316447,false negative
+FRONT OFFICE MANAGER,1,0.003567966245669766,false negative
+Receptionist and Office Assistant ,1,0.002786792916031532,false negative
+Church Administrator/ Secretary,1,0.0027711403547372943,false negative
+Admin Assistant\Urgently,1,0.0025609329814024833,false negative
+Market Specialists,1,0.001571007071510739,false negative
+CUSTOMER SERVICES REP( FULL TIME POSITION),1,0.0014599440282256552,false negative
+Forward Cap.,1,0.001226966796442159,false negative
+Web design intern,1,0.0012091561250810027,false negative
+Vessel Coordinator,1,0.0011352450513697583,false negative
+CUSTOMER SERVICES REP( FULL TIME POSITION),1,0.0010006598603848954,false negative
+Assistant Accountant,1,0.0004790625546228586,false negative
+Operating Room Registered Nurses  ,1,0.0004411443909393439,false negative
+Subsea Installation Engineer,1,0.0002345219924017639,false negative
+Administrative Assistant,1,0.0001931688465313494,false negative
+Administrative Assistant,1,9.607103344021756e-05,false negative
+Nursing & Therapy Positions- Home Care,1,6.049389352588514e-05,false negative
+Senior QA Engineer ,1,2.6867418165771814e-05,false negative
+KMC ,1,2.356134108962796e-05,false negative
+Office Clerk,1,2.0131482424629064e-05,false negative
+Data Entry,1,1.8174097721436912e-05,false negative
+Senior Software Engineer QA Automation,1,8.321250136802178e-06,false negative
+Well Test Operator,1,3.6867471412268723e-06,false negative
+Technology Consultant - Outside Sales  ,1,2.3692560106423887e-06,false negative
+Mobile Developer-Back End ,1,2.1216727199243723e-06,false negative
+Office Manager,1,1.4788452552954373e-06,false negative
+Sales Engineer/Platform Support,1,3.707666228346133e-07,false negative

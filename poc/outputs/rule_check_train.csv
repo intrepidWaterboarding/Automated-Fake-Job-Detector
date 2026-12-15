@@ -1,0 +1,10 @@
+rule,name,hits,fraud_share_of_hits,source
+R1,Upfront fee,1,1.0,FTC (2023)
+R2,Personal email contact,0,,Team rule (emails are masked in the dataset)
+R3,Chat-app only contact,18,0.0,Team rule (dataset too old to confirm)
+R4,Easy money promise,45,0.4,FTC (2023)
+R5,Money handling or reshipping,4,0.25,FTC (2023)
+R6,Asks for sensitive details,41,0.146,"Team rule, PDPA 2010 data minimisation"
+R7,Pressure or urgency,74,0.203,"Team rule, checked on dataset"
+R8,Data entry from home,6,1.0,"Team rule, checked on dataset"
+R9,Work-from-home offer,77,0.312,"Team rule, checked on dataset"

@@ -1,31 +1,25 @@
-# Model card - Fake Job Detector MLP (PoC, 15 Dec 2026)
+# Model card - Fake Job Detector, 21 December 2026
 
-**Use.** Gives job seekers a second opinion on one English job advert. Advisory only. Not for
-blacklisting employers, hiring decisions or legal evidence.
+Use this prototype to review one English job advert. Check the employer independently before sending money or documents. A low score cannot establish that an offer is safe.
 
-**Model.** scikit-learn MLPClassifier, 20,023 inputs (TF-IDF word 1-2 grams, one-hot experience and
-education, salary-stated flag), hidden layers 128 and 64 (ReLU), logistic output, Adam, batch 128,
-L2 alpha 0.0001, 12 epochs, seed 42. 2,571,393 weights.
+## Data and decision
 
-**Data.** OpenML 46655 (EMSCAD subset, 2012 to 2014 adverts). After removing 1 empty and 139
-duplicate adverts: 12,585 adverts, 535 fake (4.3%). Stratified split 8,809 / 1,888 / 1,888.
-Fake adverts oversampled to 1:4 in the training split only.
+We verified OpenML 46655 by SHA-256, removed one missing description and 139 duplicate title/description pairs, and kept 12,585 adverts including 535 fakes. We kept the grouped split from commit `da2c3d3`. Seed 42 assigns 14, 3 and 3 of 20 stratified group folds to training, validation and testing. The sets have 8,811, 1,887 and 1,887 adverts, including 375, 79 and 81 fakes. Each cleaned description stays in one set. Similar templates may still occur across sets.
 
-**Threshold.** 0.192, chosen on the validation split for the best F1. Risk bands: High at or above
-the threshold, Medium at or above half of it, Low below that.
+We compared text features and formatting signals on the validation data. A linear SVM reads binary TF-IDF unigrams and bigrams including punctuation. A forest of 220 extremely randomised trees reads aggregate writing style and job metadata. Rules give separate warnings. See [Section 4](../docs/design/4.0-cognitive-method-design.md) for the formula.
 
-**Test results (1,888 adverts, 80 fake).** Precision 0.769, recall 0.500, F1 0.606, PR-AUC 0.680.
-Logistic regression baseline: precision 0.755, recall 0.463, F1 0.574, PR-AUC 0.676.
-Keyword rules only: precision 0.255, recall 0.163, F1 0.198.
+For each learned model we selected a threshold on validation by maximising the smaller of precision minus 0.50 and recall minus 0.70. The hybrid scored 0.593 precision and 0.810 recall on validation. We locked its threshold at 0.3797126082865291 before evaluation. The app uses the saved threshold. Scores at or above it mean High risk. Those from half the threshold up to it mean Medium risk. Lower scores mean Low risk. The displayed score is uncalibrated.
 
-**Known limits.**
-- Half of the fake adverts in the test split are missed at this threshold.
-- Training loss reached about 0.001, so the MLP overfits; early stopping is planned.
-- Old adverts (2012 to 2014); new scam styles (for example WhatsApp recruitment) are not
-  covered well.
-- Only 80 fake adverts in the test split, so small differences between models are not reliable.
-- English only.
+## Test results
 
-**Fairness check.** False positive rate stayed between 0.0% and 1.4% for experience and education
-groups with at least 100 adverts. False negative rates per group are not reliable because each group
-has very few fake adverts.
+| Method | Precision | Recall | F1 | Average precision | Caught | False alarms | Missed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Text SVM + style trees | 0.500 | 0.716 | 0.589 | 0.703 | 58 | 58 | 23 |
+| Logistic regression | 0.510 | 0.617 | 0.559 | 0.589 | 50 | 48 | 31 |
+| Keyword rules | 0.130 | 0.086 | 0.104 | - | 7 | 47 | 74 |
+
+**AC2 passes on this split.** Recall is 58/81 and precision is 58/116. There is no precision margin. With one more false alarm at the same recall, AC2 would fail. The previous MLP at its F1 threshold caught 33 with six false alarms. The new approach catches 25 more at the cost of 52 extra false alarms. Both the model and the threshold policy changed. The earlier project had already reported results on these test rows, so independent recent examples are still needed.
+
+**AC6 fails.** Among [groups with at least 100 adverts](outputs/group_errors_test.csv), the false positive rate ranged from 0.7% for Mid-Senior level to 11.1% for High School or equivalent. Even within education the gap is 10.1 percentage points, above the five-point limit. Small fraud counts make group recall uncertain. Review false alarms by education and experience before wider use.
+
+The data is from 2012 to 2014. Current scams, other languages, unusual formatting and groups with little data may behave differently. Do not use the score to blacklist an employer or decide on a job application.

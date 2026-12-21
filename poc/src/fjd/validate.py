@@ -10,7 +10,7 @@ _EN_WORDS = set(
     "the and to of a in for is you with on we are be will our as your this that "
     "or an at by from have work team experience job skills company role".split()
 )
-_WORD = re.compile(r"[A-Za-z']+")
+_WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*")
 
 
 @dataclass
@@ -33,16 +33,27 @@ def check_input(raw):
 
     words = _WORD.findall(text)
     if len(words) < MIN_WORDS:
-        return CheckResult(False, text, [
+        return CheckResult(False, text, messages + [
             f"The advert is too short ({len(words)} words). Paste at least {MIN_WORDS} words, "
             "including the job description, so the result is meaningful."
         ])
 
     english_share = sum(w.lower() in _EN_WORDS for w in words) / len(words)
     if english_share < 0.08:
-        return CheckResult(False, text, [
+        return CheckResult(False, text, messages + [
             "This text does not look like English. The model was trained on English adverts only, "
             "so it cannot give a reliable result for this input."
         ])
 
     return CheckResult(True, text, messages)
+
+
+def check_advert(title, description):
+    """Validate and split one shared, length-limited copy of the submitted advert."""
+    title = (title or "").strip()
+    description = (description or "").strip()
+    result = check_input(f"{title}\n{description}")
+    if not title:
+        return result, "", result.text
+    checked_title, _, checked_body = result.text.partition("\n")
+    return result, checked_title, checked_body

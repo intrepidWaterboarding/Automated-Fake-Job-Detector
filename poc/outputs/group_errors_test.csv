@@ -1,23 +1,21 @@
 attribute,group,ads,fraud_ads,false_positive_rate,false_negative_rate
-required_experience,Associate,274,2,0.0,0.5
-required_experience,Director,45,1,0.0,0.0
-required_experience,Entry level,297,24,0.011,0.5
-required_experience,Executive,15,1,0.0,0.0
-required_experience,Internship,54,0,0.019,
-required_experience,Mid-Senior level,398,9,0.0,0.667
-required_experience,Not Applicable,114,2,0.009,0.5
-required_experience,Not stated,691,41,0.011,0.488
-required_education,Associate Degree,39,2,0.0,0.5
-required_education,Bachelor's Degree,479,9,0.002,0.667
-required_education,Certification,17,1,0.062,1.0
-required_education,Doctorate,3,0,0.0,
-required_education,High School or equivalent,229,11,0.014,0.636
-required_education,Master's Degree,38,4,0.0,0.25
-required_education,Not stated,891,42,0.008,0.476
+required_experience,Associate,253,2,0.032,0.5
+required_experience,Director,48,3,0.022,0.667
+required_experience,Entry level,263,17,0.053,0.0
+required_experience,Executive,23,0,0.0,
+required_experience,Internship,45,2,0.023,0.0
+required_experience,Mid-Senior level,452,15,0.007,0.333
+required_experience,Not Applicable,128,5,0.081,0.4
+required_experience,Not stated,675,37,0.034,0.351
+required_education,Associate Degree,37,2,0.029,0.0
+required_education,Bachelor's Degree,529,10,0.01,0.3
+required_education,Certification,18,3,0.0,0.333
+required_education,Doctorate,4,0,0.25,
+required_education,High School or equivalent,210,11,0.111,0.182
+required_education,Master's Degree,60,5,0.0,0.4
+required_education,Not stated,833,44,0.025,0.318
 required_education,Professional,10,1,0.0,0.0
-required_education,Some College Coursework Completed,14,0,0.0,
-required_education,Some High School Coursework,5,5,,0.0
-required_education,Unspecified,156,5,0.0,0.8
-required_education,Vocational,5,0,0.0,
-required_education,Vocational - Degree,1,0,0.0,
-required_education,Vocational - HS Diploma,1,0,0.0,
+required_education,Some College Coursework Completed,13,1,0.0,0.0
+required_education,Unspecified,164,4,0.056,0.25
+required_education,Vocational,7,0,0.0,
+required_education,Vocational - HS Diploma,2,0,0.0,

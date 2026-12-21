@@ -15,7 +15,7 @@ from fjd.model import NOT_STATED, explain_terms, risk_band, to_frame  # noqa: E4
 from fjd.rules import check_rules  # noqa: E402
 from fjd.validate import check_advert  # noqa: E402
 
-MODEL_PATH = ROOT / "outputs" / "models" / "mlp.joblib"
+MODEL_PATH = ROOT / "outputs" / "models" / "hybrid.joblib"
 EXPERIENCE = [NOT_STATED, "Internship", "Entry level", "Associate", "Mid-Senior level", "Director", "Executive",
               "Not Applicable"]
 EDUCATION = [NOT_STATED, "High School or equivalent", "Certification", "Vocational", "Associate Degree",

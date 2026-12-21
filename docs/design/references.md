@@ -12,6 +12,10 @@
 
 - Ribeiro, M. T., Singh, S., & Guestrin, C. (2016). "Why should I trust you?": Explaining the predictions of any classifier. In Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (pp. 1135-1144). <https://doi.org/10.1145/2939672.2939778>
 
+- scikit-learn developers. (n.d.). ExtraTreesClassifier. <https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.ExtraTreesClassifier.html>
+
+- scikit-learn developers. (n.d.). LinearSVC. <https://scikit-learn.org/stable/modules/generated/sklearn.svm.LinearSVC.html>
+
 - scikit-learn developers. (n.d.). MLPClassifier. <https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPClassifier.html>
 
 - Shi, X., Mueller, J., Erickson, N., Li, M., & Smola, A. J. (2021). Benchmarking multimodal AutoML for tabular data with text fields. arXiv. <https://arxiv.org/abs/2111.02705>

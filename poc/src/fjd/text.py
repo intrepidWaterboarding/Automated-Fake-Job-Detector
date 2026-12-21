@@ -10,8 +10,8 @@ _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _SPACE = re.compile(r"\s+")
 
 
-def clean_text(text):
-    """Lowercase, strip HTML and replace URLs, emails and phone numbers with tokens.
+def mask_text(text):
+    """Preserve case and spacing, strip HTML and replace URLs, emails and phone numbers with tokens.
 
     Masking contact details also keeps personal data out of the features.
     """
@@ -22,5 +22,10 @@ def clean_text(text):
     text = _TAG.sub(" ", text)
     text = _URL.sub(" urltoken ", text)
     text = _EMAIL.sub(" emailtoken ", text)
-    text = _PHONE.sub(" phonetoken ", text)
+    return _PHONE.sub(" phonetoken ", text)
+
+
+def clean_text(text):
+    """Use the same normalisation for text features and for grouping adverts."""
+    text = mask_text(text)
     return _SPACE.sub(" ", text).strip().lower()

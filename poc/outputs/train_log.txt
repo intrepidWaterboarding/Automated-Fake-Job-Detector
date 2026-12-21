@@ -15,43 +15,71 @@
     "validation_fraud": 79,
     "test_fraud": 81
   },
-  "mlp_training_rows_after_oversampling": 10545,
+  "proposed_model": "Text SVM + style trees",
+  "decision_rule": "Maximise min(precision - 0.50, recall - 0.70) on validation",
+  "results_validation": {
+    "Logistic Regression (baseline)": {
+      "threshold": 0.35958052897170445,
+      "precision": 0.5,
+      "recall": 0.684,
+      "f1": 0.578,
+      "average_precision": 0.653,
+      "accuracy": 0.958,
+      "tp": 54,
+      "fp": 54,
+      "fn": 25,
+      "tn": 1754
+    },
+    "Text SVM + style trees": {
+      "threshold": 0.3797126082865291,
+      "precision": 0.593,
+      "recall": 0.81,
+      "f1": 0.684,
+      "average_precision": 0.792,
+      "accuracy": 0.969,
+      "tp": 64,
+      "fp": 44,
+      "fn": 15,
+      "tn": 1764
+    }
+  },
+  "ac2_test_passed": true,
   "train_seconds": {
-    "baseline": 11.2,
-    "mlp": 255.2
+    "baseline": 13.0,
+    "hybrid": 17.8
   },
   "latency_seconds": {
-    "mean": 0.119,
-    "max": 0.155
+    "mean": 0.297,
+    "max": 0.33
   },
-  "mlp_input_features": 20023,
-  "tfidf_terms": 20000,
+  "tfidf_terms": 404742,
+  "style_and_metadata_features": 98,
   "sklearn": "1.10.0",
   "seed": 42,
   "results_test": {
     "Logistic Regression (baseline)": {
-      "threshold": 0.677464586650311,
-      "precision": 0.756,
-      "recall": 0.383,
-      "f1": 0.508,
+      "threshold": 0.35958052897170445,
+      "precision": 0.51,
+      "recall": 0.617,
+      "f1": 0.559,
       "average_precision": 0.589,
-      "accuracy": 0.968,
-      "tp": 31,
-      "fp": 10,
-      "fn": 50,
-      "tn": 1796
+      "accuracy": 0.958,
+      "tp": 50,
+      "fp": 48,
+      "fn": 31,
+      "tn": 1758
     },
-    "MLP 128-64 (proposed)": {
-      "threshold": 0.2552560301247404,
-      "precision": 0.846,
-      "recall": 0.407,
-      "f1": 0.55,
-      "average_precision": 0.604,
-      "accuracy": 0.971,
-      "tp": 33,
-      "fp": 6,
-      "fn": 48,
-      "tn": 1800
+    "Text SVM + style trees": {
+      "threshold": 0.3797126082865291,
+      "precision": 0.5,
+      "recall": 0.716,
+      "f1": 0.589,
+      "average_precision": 0.703,
+      "accuracy": 0.957,
+      "tp": 58,
+      "fp": 58,
+      "fn": 23,
+      "tn": 1748
     },
     "Keyword rules only": {
       "threshold": 0.5,

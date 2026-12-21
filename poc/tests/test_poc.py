@@ -69,7 +69,7 @@ def test_risk_band_order():
     assert risk_band(0.01, 0.2) == "Low"
 
 
-MODEL = ROOT / "outputs" / "models" / "mlp.joblib"
+MODEL = ROOT / "outputs" / "models" / "hybrid.joblib"
 
 
 @pytest.mark.skipif(not MODEL.exists(), reason="run scripts/train_poc.py first")
@@ -164,3 +164,74 @@ def test_app_displays_risk_guidance_and_fallback():
     assert any("R1 Upfront fee" in x.value for x in app.markdown)
     assert any("percentage points" in x.value or "No strong words" in x.value for x in app.markdown)
     assert app.info and any("can be wrong" in x.value for x in app.markdown)
+
+
+def test_validation_threshold_balances_both_acceptance_targets():
+    import numpy as np
+    from scripts.train_poc import best_threshold
+    labels = np.array([1, 1, 1, 0, 0, 1, 0, 0, 0, 1])
+    prob = np.arange(10, 0, -1) / 10
+    # The first six give 4/6 precision and 4/5 recall. All ten give only 5/10 precision.
+    assert best_threshold(labels, prob) == 0.5
+    assert best_threshold(labels[::-1], prob[::-1]) == 0.5
+
+
+def test_threshold_ties_cannot_split_identical_scores():
+    from scripts.train_poc import best_threshold
+    assert best_threshold([1, 0, 1], [0.4, 0.4, 0.4]) == 0.4
+    with pytest.raises(ValueError):
+        best_threshold([0, 0], [0.1, 0.2])
+
+
+def test_ac2_uses_counts_even_if_a_rounded_metric_looks_like_a_pass():
+    from scripts.train_poc import passes_ac2
+    assert passes_ac2({"tp": 7, "fp": 7, "fn": 3})
+    assert not passes_ac2({"tp": 6999, "fp": 0, "fn": 3001})
+    assert not passes_ac2({"tp": 1000, "fp": 1001, "fn": 0})
+    assert not passes_ac2({"tp": 0, "fp": 0, "fn": 0})
+
+
+def test_contact_details_do_not_change_style_or_words():
+    import numpy as np
+    left = to_frame("Hiring", "Write to short@example.org today!")
+    right = to_frame("Hiring", "Write to OTHER.long.address@another.com today!")
+    assert left.text.iloc[0] == right.text.iloc[0]
+    np.testing.assert_array_equal(left["style"].iloc[0], right["style"].iloc[0])
+
+
+def test_hybrid_explanation_matches_direct_feature_removal():
+    import numpy as np
+    import pandas as pd
+    from fjd.model import AdvertDetector
+    data = pd.concat([to_frame("Clerk", SCAM), to_frame("Developer", NORMAL)] * 4,
+                     ignore_index=True)
+    detector = AdvertDetector().fit(data, np.tile([1, 0], 4))
+    ad = to_frame("Clerk", SCAM, None, "Unseen experience", "Unseen education")
+    base = detector.predict_proba(ad)[0, 1]
+    assert 0 < base < 1
+    terms = explain_terms(detector, ad)
+    assert terms
+    word, effect = terms[0]
+    row = detector.vectorizer_.transform(ad.text)
+    row[0, detector.vectorizer_.vocabulary_[word]] = 0
+    altered = detector._combine(detector.svm_.decision_function(row), detector._style_margin(ad))
+    assert effect == pytest.approx(base - altered[0])
+
+
+@pytest.mark.skipif(not MODEL.exists(), reason="run scripts/train_poc.py first")
+def test_saved_cutoff_and_published_counts_match():
+    import csv
+    import json
+    import joblib
+    from scripts.train_poc import PROPOSED, passes_ac2
+    out = ROOT / "outputs"
+    report = json.loads((out / "metrics.json").read_text())
+    result = report["results_test"][PROPOSED]
+    chosen = report["results_validation"][PROPOSED]["threshold"]
+    assert joblib.load(MODEL)["threshold"] == chosen == result["threshold"]
+    assert passes_ac2(result) == report["ac2_test_passed"]
+    assert result["tp"] + result["fn"] == report["split"]["test_fraud"]
+    assert sum(result[k] for k in ("tp", "fp", "fn", "tn")) == report["split"]["test"]
+    with (out / "failure_cases_test.csv").open(encoding="utf-8") as stream:
+        assert len(list(csv.DictReader(stream))) == result["fp"] + result["fn"]
+    assert json.loads((out / "train_log.txt").read_text()) == report

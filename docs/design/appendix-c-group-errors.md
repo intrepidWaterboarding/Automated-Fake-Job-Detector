@@ -32,4 +32,4 @@ The next evaluation should investigate false positives by category, test a versi
 
 **Source:** [Group errors CSV](../../poc/outputs/group_errors_test.csv), [model card](../../poc/MODEL_CARD.md).
 
-**Review note (21 December 2026):** [Evidence revision af0ab010](https://github.com/intrepidWaterboarding/Automated-Fake-Job-Detector/tree/af0ab010d694a288bc6bd2d358de67393bcc4d3d/poc/outputs). The rounded subgroup rates and differences were checked from the supplied CSV with AI assistance. The author should review the draft and record their personal checks and AI-use declaration.
+ChatGPT helped draft this appendix. We checked all nine eligible rows and the rate differences against the saved group error table.

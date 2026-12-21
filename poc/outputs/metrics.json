@@ -1,63 +1,69 @@
 {
   "dataset": "OpenML 46655 fake_job_postings2 (EMSCAD subset)",
   "dataset_sha256": "de6a8578ec4348802b3b2a5bb4ad01f200bf31efa46a63a576b1c52ce4a2280c",
-  "rows_loaded": 12724,
+  "rows_loaded": 12725,
+  "missing_descriptions": 1,
+  "duplicates_removed": 139,
   "rows_after_dedup": 12585,
+  "split_method": "StratifiedGroupKFold by cleaned description, 14/3/3 of 20 folds",
   "fraud_after_dedup": 535,
   "split": {
-    "train": 8809,
-    "validation": 1888,
-    "test": 1888,
-    "test_fraud": 80
+    "train": 8811,
+    "validation": 1887,
+    "test": 1887,
+    "train_fraud": 375,
+    "validation_fraud": 79,
+    "test_fraud": 81
   },
-  "mlp_training_rows_after_oversampling": 10543,
+  "mlp_training_rows_after_oversampling": 10545,
   "train_seconds": {
-    "baseline": 7.3,
-    "mlp": 241.5
+    "baseline": 11.2,
+    "mlp": 255.2
   },
   "latency_seconds": {
-    "mean": 0.141,
-    "max": 0.413
+    "mean": 0.119,
+    "max": 0.155
   },
+  "mlp_input_features": 20023,
   "tfidf_terms": 20000,
   "sklearn": "1.10.0",
   "seed": 42,
   "results_test": {
     "Logistic Regression (baseline)": {
-      "threshold": 0.673,
-      "precision": 0.755,
-      "recall": 0.463,
-      "f1": 0.574,
-      "pr_auc": 0.676,
-      "accuracy": 0.971,
-      "tp": 37,
-      "fp": 12,
-      "fn": 43,
+      "threshold": 0.677464586650311,
+      "precision": 0.756,
+      "recall": 0.383,
+      "f1": 0.508,
+      "average_precision": 0.589,
+      "accuracy": 0.968,
+      "tp": 31,
+      "fp": 10,
+      "fn": 50,
       "tn": 1796
     },
     "MLP 128-64 (proposed)": {
-      "threshold": 0.192,
-      "precision": 0.769,
-      "recall": 0.5,
-      "f1": 0.606,
-      "pr_auc": 0.68,
-      "accuracy": 0.972,
-      "tp": 40,
-      "fp": 12,
-      "fn": 40,
-      "tn": 1796
+      "threshold": 0.2552560301247404,
+      "precision": 0.846,
+      "recall": 0.407,
+      "f1": 0.55,
+      "average_precision": 0.604,
+      "accuracy": 0.971,
+      "tp": 33,
+      "fp": 6,
+      "fn": 48,
+      "tn": 1800
     },
     "Keyword rules only": {
       "threshold": 0.5,
-      "precision": 0.255,
-      "recall": 0.163,
-      "f1": 0.198,
-      "pr_auc": null,
-      "accuracy": 0.944,
-      "tp": 13,
-      "fp": 38,
-      "fn": 67,
-      "tn": 1770
+      "precision": 0.13,
+      "recall": 0.086,
+      "f1": 0.104,
+      "average_precision": null,
+      "accuracy": 0.936,
+      "tp": 7,
+      "fp": 47,
+      "fn": 74,
+      "tn": 1759
     }
   }
 }

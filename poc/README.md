@@ -18,7 +18,7 @@ py -3.13 -m venv .venv
 ```
 
 `download_data.py` gets OpenML dataset 46655 (about 9.6 MB) and checks its SHA-256 hash.
-`train_poc.py` takes about 4 minutes on a laptop CPU and writes everything to `outputs/`.
+`train_poc.py` can take several minutes on a laptop CPU and writes everything to `outputs/`.
 
 ## Folders
 
@@ -41,6 +41,18 @@ with `train_poc.py` instead of committing it.
 
 EMSCAD by Vidros et al. (2017), via the Kaggle copy by Bansal (2020, CC0) and the OpenML subset 46655
 (12,725 adverts, 6 columns). Used for academic coursework only.
+
+## Evaluation
+
+The split groups identical descriptions after cleaning, even when the job titles differ.
+With seed 42, 14 of 20 stratified group folds go to training, three to validation and
+three to testing. Oversampling applies only to the MLP training set. Both learned models
+use the full-precision threshold that maximises validation F1. See the
+[model card](MODEL_CARD.md) for held-out results and limitations.
+
+Run the tests **after training** to include the model and Streamlit checks.
+Without the local model, pytest skips those two checks. Only load model files
+you trained yourself.
 
 ## Privacy
 

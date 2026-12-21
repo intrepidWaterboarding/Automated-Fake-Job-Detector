@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from fjd.model import NOT_STATED, explain_terms, risk_band, to_frame  # noqa: E402
 from fjd.rules import check_rules  # noqa: E402
-from fjd.validate import MAX_CHARS, check_input  # noqa: E402
+from fjd.validate import check_advert  # noqa: E402
 
 MODEL_PATH = ROOT / "outputs" / "models" / "mlp.joblib"
 EXPERIENCE = [NOT_STATED, "Internship", "Entry level", "Associate", "Mid-Senior level", "Director", "Executive",
@@ -28,21 +28,20 @@ BAND_TEXT = {
 
 
 @st.cache_resource
-def load_model():
-    if not MODEL_PATH.exists():
-        return None
+def load_model(modified_ns):
+    """Reload after retraining, even if the server stays up."""
     return joblib.load(MODEL_PATH)
 
 
 st.set_page_config(page_title="Fake Job Detector (PoC)", page_icon=":mag:", layout="wide")
 st.title("Automated Fake Job Detector")
-st.caption("SCSE3103 Group 4 proof of concept. Advisory only, it does not replace your own checks.")
+st.write("SCSE3103 Group 4 proof of concept. Verify the employer before you apply.")
 
-bundle = load_model()
-if bundle is None:
+if not MODEL_PATH.is_file():
     st.error("Model file not found. Run scripts/train_poc.py first.")
     st.stop()
 
+bundle = load_model(MODEL_PATH.stat().st_mtime_ns)
 left, right = st.columns([1, 1.1], gap="large")
 
 with left.form("advert"):
@@ -56,30 +55,31 @@ with left.form("advert"):
     submitted = st.form_submit_button("Check advert")
 
 if submitted:
-    check = check_input(f"{title}\n{description}")
+    check, checked_title, checked_body = check_advert(title, description)
     for msg in check.messages:
         right.warning(msg)
     if check.ok:
-        frame = to_frame(title, description[:MAX_CHARS], salary or None, experience, education)
+        frame = to_frame(checked_title, checked_body, salary or None, experience, education)
         model, threshold = bundle["model"], bundle["threshold"]
         prob = float(model.predict_proba(frame)[0, 1])
         band = risk_band(prob, threshold)
         label, advice = BAND_TEXT[band]
 
-        right.subheader(f"{label}  ({prob:.0%} fraud score)")
+        score = "<1%" if prob < 0.005 else ">99%" if prob >= 0.995 else f"{prob:.0%}"
+        right.header(f"{label} ({score} fraud score)")
         right.progress(min(prob, 1.0))
         right.write(advice)
 
         terms = [(t, e) for t, e in explain_terms(model, frame, top_k=5) if abs(e) >= 0.01]
-        lines = [f"- `{term}` {'raises' if effect > 0 else 'lowers'} the score by {abs(effect):.1%}"
+        lines = [f"- `{term}` {'raises' if effect > 0 else 'lowers'} the score by {abs(effect) * 100:.1f} percentage points"
                  for term, effect in terms] or ["- No strong words found."]
-        right.markdown("**Words that affected the score most**\n" + "\n".join(lines))
+        right.markdown("**Terms that affected the score most**\n" + "\n".join(lines))
 
-        hits = check_rules(f"{title} {description}")
+        hits = check_rules(f"{checked_title} {checked_body}")
         rules = [f"- **{r.rule_id} {r.name}:** {r.warning}" for r in hits] or ["- None of our warning rules matched."]
         right.markdown("**Warning signs found (rule base)**\n" + "\n".join(rules))
 
         right.info("Before you apply: find the company's official website, search the company name with "
                    "'scam', and never pay any fee to get a job.")
-        right.caption("The score is a probability learned from 2012-2014 adverts, not a fact. "
-                      "It can be wrong, especially for new scam styles and non-standard English.")
+        right.write("The model learned from 2012-2014 adverts. Its score can be wrong, especially for "
+                    "new scam styles and non-standard English.")

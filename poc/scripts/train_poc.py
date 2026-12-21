@@ -19,18 +19,21 @@ import sklearn
 from sklearn.metrics import (average_precision_score, confusion_matrix, f1_score,
                              precision_recall_curve, precision_score, recall_score, accuracy_score)
 from sklearn.exceptions import ConvergenceWarning
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 from fjd.model import build_frame, make_baseline, make_mlp, explain_terms, risk_band, to_frame, META_COLS  # noqa: E402
 from fjd.rules import RULES, check_rules  # noqa: E402
+from fjd.text import clean_text  # noqa: E402
+from scripts.download_data import SHA256  # noqa: E402
 
 DATA = ROOT / "data" / "raw" / "dataset_46655.pq"
 OUT = ROOT / "outputs"
 SEED = 42
 
-# The MLP is stopped at a fixed 12 epochs to keep training around 3 minutes on a laptop.
+# The MLP uses a fixed budget of 12 epochs.
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 
@@ -38,11 +41,11 @@ def scores(y, prob, threshold):
     pred = (prob >= threshold).astype(int)
     tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
     return {
-        "threshold": round(float(threshold), 3),
+        "threshold": float(threshold),
         "precision": round(precision_score(y, pred, zero_division=0), 3),
         "recall": round(recall_score(y, pred), 3),
         "f1": round(f1_score(y, pred), 3),
-        "pr_auc": round(average_precision_score(y, prob), 3),
+        "average_precision": round(average_precision_score(y, prob), 3),
         "accuracy": round(accuracy_score(y, pred), 3),
         "tp": int(tp), "fp": int(fp), "fn": int(fn), "tn": int(tn),
     }
@@ -56,23 +59,35 @@ def best_threshold(y, prob):
     return float(t[i])
 
 
+def split_adverts(descriptions, labels):
+    """Keep repeated descriptions in one partition, including renamed adverts."""
+    groups = descriptions.map(clean_text).to_numpy()
+    cv = StratifiedGroupKFold(n_splits=20, shuffle=True, random_state=SEED)
+    folds = [idx for _, idx in cv.split(groups, labels, groups)]
+    parts = [np.concatenate(block) for block in (folds[:14], folds[14:17], folds[17:])]
+    if sum(len(set(groups[i])) for i in parts) != len(set(groups)):
+        raise ValueError("A normalised description crosses the split boundary")
+    return parts
+
+
 def main():
+    data_sha = hashlib.sha256(DATA.read_bytes()).hexdigest()
+    if data_sha != SHA256:
+        raise SystemExit("Unexpected dataset hash. Check data/raw and run scripts/download_data.py.")
     OUT.mkdir(exist_ok=True)
     (OUT / "models").mkdir(exist_ok=True)
     raw = pd.read_parquet(DATA)
-    data_sha = hashlib.sha256(DATA.read_bytes()).hexdigest()
+    n_loaded = len(raw)
 
-    # 1. Clean and de-duplicate before splitting, so the same advert cannot be in two splits.
+    # Remove missing descriptions and exact repeats before grouping the remaining ads.
     raw = raw.dropna(subset=["description"]).copy()
     n_before = len(raw)
     raw["_key"] = (raw["title"].fillna("") + "|" + raw["description"].fillna("")).str.lower().str.strip()
     raw = raw.drop_duplicates("_key").drop(columns="_key").reset_index(drop=True)
     y_all = raw["fraudulent"].astype(int).to_numpy()
 
-    # 2. Stratified 70/15/15 split.
-    idx = np.arange(len(raw))
-    i_train, i_tmp = train_test_split(idx, test_size=0.30, stratify=y_all, random_state=SEED)
-    i_val, i_test = train_test_split(i_tmp, test_size=0.50, stratify=y_all[i_tmp], random_state=SEED)
+    # 14/3/3 folds approximate a stratified 70/15/15 split without separating duplicates.
+    i_train, i_val, i_test = split_adverts(raw["description"], y_all)
     frame = build_frame(raw)
     X_tr, X_va, X_te = frame.iloc[i_train], frame.iloc[i_val], frame.iloc[i_test]
     y_tr, y_va, y_te = y_all[i_train], y_all[i_val], y_all[i_test]
@@ -104,7 +119,7 @@ def main():
     raw_text = (raw["title"].fillna("") + " " + raw["description"].fillna(""))
     rule_pred = raw_text.iloc[i_test].map(lambda t: int(bool(check_rules(t)))).to_numpy()
     results["Keyword rules only"] = scores(y_te, rule_pred.astype(float), 0.5)
-    results["Keyword rules only"]["pr_auc"] = None
+    results["Keyword rules only"]["average_precision"] = None
 
     # 6. Rule base check on the training split (rules are for explanation, not scoring).
     rule_rows = []
@@ -150,18 +165,21 @@ def main():
     meta = {
         "dataset": "OpenML 46655 fake_job_postings2 (EMSCAD subset)",
         "dataset_sha256": data_sha,
-        "rows_loaded": int(n_before), "rows_after_dedup": int(len(raw)),
+        "rows_loaded": n_loaded, "missing_descriptions": n_loaded - n_before,
+        "duplicates_removed": n_before - len(raw), "rows_after_dedup": len(raw),
+        "split_method": "StratifiedGroupKFold by cleaned description, 14/3/3 of 20 folds",
         "fraud_after_dedup": int(y_all.sum()),
         "split": {"train": len(i_train), "validation": len(i_val), "test": len(i_test),
-                  "test_fraud": int(y_te.sum())},
+                  "train_fraud": int(y_tr.sum()), "validation_fraud": int(y_va.sum()), "test_fraud": int(y_te.sum())},
         "mlp_training_rows_after_oversampling": int(len(order)),
         "train_seconds": {"baseline": round(lr_time, 1), "mlp": round(mlp_time, 1)},
         "latency_seconds": {"mean": round(float(np.mean(times)), 3), "max": round(float(np.max(times)), 3)},
+        "mlp_input_features": int(mlp.named_steps["clf"].n_features_in_),
         "tfidf_terms": int(len(mlp.named_steps["features"].named_transformers_["tfidf"].vocabulary_)),
         "sklearn": sklearn.__version__, "seed": SEED,
         "results_test": results,
     }
-    (OUT / "metrics.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (OUT / "metrics.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     joblib.dump({"model": mlp, "threshold": mlp_thr, "sklearn": sklearn.__version__}, OUT / "models" / "mlp.joblib")
     joblib.dump({"model": lr, "threshold": results["Logistic Regression (baseline)"]["threshold"]},
                 OUT / "models" / "baseline_lr.joblib")
@@ -171,7 +189,7 @@ def main():
     fig, ax = plt.subplots(figsize=(6.4, 4.2), dpi=200)
     colors = {"Logistic Regression (baseline)": "#7a7a7a", "MLP 128-64 (proposed)": "#1f5fa8"}
     for name, (p, r, _) in curves.items():
-        ax.plot(r, p, label=f"{name}, PR-AUC {results[name]['pr_auc']:.3f}", color=colors[name], lw=2)
+        ax.plot(r, p, label=f"{name}, AP {results[name]['average_precision']:.3f}", color=colors[name], lw=2)
     rp = results["Keyword rules only"]
     ax.scatter([rp["recall"]], [rp["precision"]], color="#c0392b", zorder=3,
                label=f"Keyword rules only (P {rp['precision']:.2f}, R {rp['recall']:.2f})")

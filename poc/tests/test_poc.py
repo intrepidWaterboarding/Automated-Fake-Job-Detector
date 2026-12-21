@@ -5,11 +5,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 from fjd.model import explain_terms, risk_band, to_frame  # noqa: E402
 from fjd.rules import check_rules  # noqa: E402
 from fjd.text import clean_text  # noqa: E402
-from fjd.validate import MAX_CHARS, check_input  # noqa: E402
+from fjd.validate import MAX_CHARS, check_advert, check_input  # noqa: E402
 
 NORMAL = ("We are looking for a junior software developer to join our team in Johor Bahru. "
           "You will work with the senior engineers on web applications and help with testing. "
@@ -85,3 +86,81 @@ def test_model_scores_and_explains_within_3_seconds():
     assert time.perf_counter() - t0 < 3.0
     assert p_scam > p_normal
     assert len(terms) == 3
+
+
+def test_ignored_suffix_cannot_trigger_warnings():
+    check, title, body = check_advert("Clerk", NORMAL * 150 + " Pay a registration fee.")
+    assert check.ok and check.messages
+    assert len(title) + 1 + len(body) == MAX_CHARS
+    assert title + "\n" + body == check.text
+    assert "R1" not in ids(title + " " + body)
+
+
+def test_leading_spaces_do_not_hide_the_advert():
+    check, title, body = check_advert("", " " * 16000 + NORMAL)
+    assert check.ok and title == "" and body == NORMAL
+    assert to_frame(title, body).text.iloc[0] == to_frame("", NORMAL).text.iloc[0]
+
+
+def test_invalid_long_input_retains_both_messages():
+    check, _, _ = check_advert("", "!" * 16000)
+    assert not check.ok and len(check.messages) == 2
+
+
+def test_group_split_keeps_renamed_and_masked_adverts_together():
+    import numpy as np
+    import pandas as pd
+    from scripts.train_poc import split_adverts
+    texts = pd.Series([f"opening {i} email {name}@example.com" for i in range(100)
+                       for name in ("alice", "bob")])
+    labels = np.repeat(np.arange(100) % 2, 2)
+    parts = split_adverts(texts, labels)
+    assert sorted(np.concatenate(parts)) == list(range(len(texts)))
+    groups = [set(texts.iloc[idx].map(clean_text)) for idx in parts]
+    assert sum(map(len, groups)) == 100
+    assert all(set(labels[idx]) == {0, 1} for idx in parts)
+
+
+def test_scoring_retains_exact_validation_threshold():
+    import numpy as np
+    from scripts.train_poc import scores
+    result = scores(np.array([0, 1]), np.array([0.1922, 0.1924]), 0.19237)
+    assert result["threshold"] == 0.19237
+    assert result["tp"] == 1 and result["fp"] == 0
+
+
+@pytest.mark.skipif(not MODEL.exists(), reason="run scripts/train_poc.py first")
+def test_app_displays_risk_guidance_and_fallback():
+    from streamlit.testing.v1 import AppTest
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    app.text_input[0].set_value("Junior Software Developer")
+    app.text_area[0].set_value(NORMAL)
+    app.text_input[1].set_value("3000-4000")
+    app.selectbox[0].select("Entry level")
+    app.selectbox[1].select("Bachelor's Degree")
+    app.button[0].click().run()
+    assert not app.exception
+    assert "Low risk" in app.header[0].value
+    assert "(0% fraud score" not in app.header[0].value
+    assert any("No strong words" in x.value for x in app.markdown)
+    assert any("None of our warning rules" in x.value for x in app.markdown)
+    assert app.info and any("can be wrong" in x.value for x in app.markdown)
+
+    app.text_input[0].set_value("Part Time Data Entry Clerk (Work From Home)")
+    app.text_area[0].set_value(
+        "Urgently hiring part time data entry staff to work from home. No experience needed, only need "
+        "a phone or laptop. Earn up to RM300 per day by typing simple documents in your free time. "
+        "Limited slots available, apply today before it is full. You must pay a refundable deposit of "
+        "RM50 for the training kit. After that please send your bank account details and IC number to "
+        "our HR officer on WhatsApp so we can pay your salary every week. Students and fresh graduates "
+        "are welcome to join our company."
+    )
+    app.text_input[1].set_value("")
+    app.selectbox[0].select("Not stated")
+    app.selectbox[1].select("Not stated")
+    app.button[0].click().run()
+    assert not app.exception
+    assert "High risk" in app.header[0].value
+    assert any("R1 Upfront fee" in x.value for x in app.markdown)
+    assert any("percentage points" in x.value or "No strong words" in x.value for x in app.markdown)
+    assert app.info and any("can be wrong" in x.value for x in app.markdown)

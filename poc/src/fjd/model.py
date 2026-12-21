@@ -69,8 +69,8 @@ def risk_band(prob, threshold):
 def explain_terms(pipe, frame, top_k=5, candidates=25):
     """Leave-one-term-out explanation for one advert.
 
-    Each TF-IDF term found in the advert is removed in turn and the change in the
-    fraud probability is recorded. Terms with the biggest drop pushed the score up.
+    Zero one of the highest-weight TF-IDF features at a time and measure the
+    change in score. Terms with the biggest drop pushed the score up.
     """
     features = pipe.named_steps["features"]
     clf = pipe.named_steps["clf"]

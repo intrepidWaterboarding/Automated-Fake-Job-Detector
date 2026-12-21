@@ -1,53 +1,55 @@
 title,fraudulent,prob,type
-Typist/Stenographer,0,0.9951281849539615,false positive
-Payroll Processor,0,0.938860673121296,false positive
-Controls Engineer- Programming & Debug of PLC- Automotive Environment,0,0.922204783953262,false positive
-Controls Engineer- Programming & Debug of PLC- Automotive Environment,0,0.9141896220839051,false positive
-Book Keeper,0,0.739442817334646,false positive
-Assistant Manager,0,0.6987298017523699,false positive
-Keep in touch,0,0.6537940708314501,false positive
-Receptionist,0,0.5961771189226729,false positive
-Accounting Assistant,0,0.3443776995802055,false positive
-Motor Rewinder,0,0.24786252004900836,false positive
-Customer Service Representative,0,0.2364912061969353,false positive
-Commissioned Sales Rep - Nationwide,0,0.20431501725628592,false positive
-Receptionist,1,0.1192862253263748,false negative
-Service Associate,1,0.08504084746245237,false negative
-Accounts Payable Clerk,1,0.04363139701039728,false negative
- Accounting/Bookkeeping,1,0.041104751056023466,false negative
-Clerical Personnel,1,0.026990200856302007,false negative
-Success is Knocking...,1,0.02332276910975066,false negative
-Military Outreach Consultant (Telecommute),1,0.022458557680377588,false negative
-Office Assistant,1,0.011523678336059872,false negative
-customer service agent,1,0.010829440408500342,false negative
-CUSTOMER SERVICE REPRESENTATIVE,1,0.008746875573351416,false negative
-Service Associate,1,0.007561601540648233,false negative
-Small Business Benefits Consultant,1,0.006342774805106178,false negative
-FULL-TIME opportunity for  Technical Project manager,1,0.005107746996518991,false negative
-5 Guys,1,0.004478376649316447,false negative
-FRONT OFFICE MANAGER,1,0.003567966245669766,false negative
-Receptionist and Office Assistant ,1,0.002786792916031532,false negative
-Church Administrator/ Secretary,1,0.0027711403547372943,false negative
-Admin Assistant\Urgently,1,0.0025609329814024833,false negative
-Market Specialists,1,0.001571007071510739,false negative
-CUSTOMER SERVICES REP( FULL TIME POSITION),1,0.0014599440282256552,false negative
-Forward Cap.,1,0.001226966796442159,false negative
-Web design intern,1,0.0012091561250810027,false negative
-Vessel Coordinator,1,0.0011352450513697583,false negative
-CUSTOMER SERVICES REP( FULL TIME POSITION),1,0.0010006598603848954,false negative
-Assistant Accountant,1,0.0004790625546228586,false negative
-Operating Room Registered Nurses  ,1,0.0004411443909393439,false negative
-Subsea Installation Engineer,1,0.0002345219924017639,false negative
-Administrative Assistant,1,0.0001931688465313494,false negative
-Administrative Assistant,1,9.607103344021756e-05,false negative
-Nursing & Therapy Positions- Home Care,1,6.049389352588514e-05,false negative
-Senior QA Engineer ,1,2.6867418165771814e-05,false negative
-KMC ,1,2.356134108962796e-05,false negative
-Office Clerk,1,2.0131482424629064e-05,false negative
-Data Entry,1,1.8174097721436912e-05,false negative
-Senior Software Engineer QA Automation,1,8.321250136802178e-06,false negative
-Well Test Operator,1,3.6867471412268723e-06,false negative
-Technology Consultant - Outside Sales  ,1,2.3692560106423887e-06,false negative
-Mobile Developer-Back End ,1,2.1216727199243723e-06,false negative
-Office Manager,1,1.4788452552954373e-06,false negative
-Sales Engineer/Platform Support,1,3.707666228346133e-07,false negative
+Retail Associate,0,0.914581409615988,false positive
+Accounting Assistant,0,0.8378543934552246,false positive
+Administrative Assistant,0,0.7326651469934345,false positive
+Part-Time Administrative/Data Entry I,0,0.5832579113839655,false positive
+Out Bound Appointment Setters - ,0,0.578127986077452,false positive
+Product Lead,0,0.2662016549735759,false positive
+Receptionist,1,0.17827756239607576,false negative
+UST Testing Technician,1,0.09341512728361878,false negative
+Sales Representative,1,0.07468097727463022,false negative
+Operator Mechanic 1 ,1,0.07078825180713348,false negative
+Receptionist/Office Services Clerk,1,0.06951987642881789,false negative
+Quality Improvement Manager ,1,0.06379183363725914,false negative
+customer service,1,0.03740375652625042,false negative
+Senior System Engineering Manager ,1,0.021418060800623806,false negative
+Administrative Assistant,1,0.019548694398746336,false negative
+Admin Assistant\Urgently,1,0.01672511648775728,false negative
+Receptionist/Secretary,1,0.009022112567148095,false negative
+Position Finance Assistant,1,0.004511441771364191,false negative
+Administrative Assistant - $19.35 Per Hr,1,0.004451418865958589,false negative
+JOB VACANCY IN ST.ERMIN'S HOTEL LONDON,1,0.0033370578026891288,false negative
+Receptionist - Administrative Assistant,1,0.0031802858418737427,false negative
+Assistant Accountant,1,0.0029528269733300333,false negative
+Administrative Assistant,1,0.002751118820140269,false negative
+Photoshop master,1,0.0018982996775161953,false negative
+Web design intern,1,0.0013883076121091328,false negative
+Customer Assistant,1,0.0012739900172097482,false negative
+Financing Auto(car) sales,1,0.0012325118316521026,false negative
+Hiring for Senior SAP Solution Engineer,1,0.0008621136035252435,false negative
+Process Safety Engineer,1,0.0007967450125694087,false negative
+"Senior Engineer Shawnee, KS",1,0.0006088804145461058,false negative
+Vacancies at Grand Royale Hotel,1,0.0004950303114917878,false negative
+SAP BW Developer/Architect,1,0.000450467042723622,false negative
+Fraud Detection Analyst,1,0.00032613628278775674,false negative
+Personal Assistant,1,0.0003157769219080739,false negative
+Clinical Director - Surgical Services  ,1,0.00017911711872793185,false negative
+Real Estate & Insurance Professionals,1,0.0001626757194254199,false negative
+Job for freelancer working in Saudi Arabia,1,0.00015770701311282779,false negative
+Ninestone,1,0.00013017295833883785,false negative
+Hiring for SAP Supply Chain Manager,1,0.0001028398835251632,false negative
+Office Clerk,1,6.0579740946843943e-05,false negative
+"Compensation Consultant, Toronto, ON, Canada",1,3.470881724690317e-05,false negative
+Military Benefits Advocate,1,3.396415744721412e-05,false negative
+Director of Software Engineering,1,2.2333316399154067e-05,false negative
+Director of Technical Operations,1,2.2022691527511747e-05,false negative
+Looking for go getters that want to receive weekly P/T pay,1,2.080735245804819e-05,false negative
+Part Time Opportunity for Professionals,1,1.7068416914224938e-05,false negative
+Test Automation Engineer,1,1.4861287495419571e-05,false negative
+Part time Agents wanted,1,1.2987710454735116e-05,false negative
+Structural Designer,1,9.056581824123322e-06,false negative
+Account Manager,1,8.670952499919553e-06,false negative
+Hiring for Software Web Applications Engineer,1,8.530034224734301e-06,false negative
+Senior JavaScript Developer,1,4.594590872598468e-06,false negative
+Office Manager,1,2.8837380174252454e-06,false negative
+Cruise Staff Wanted *URGENT*,1,8.5182149241068e-07,false negative

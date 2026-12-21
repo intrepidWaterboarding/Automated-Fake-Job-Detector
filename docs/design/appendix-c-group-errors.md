@@ -32,4 +32,4 @@ The next evaluation should investigate false positives by category, test a versi
 
 **Source:** [Group errors CSV](../../poc/outputs/group_errors_test.csv), [model card](../../poc/MODEL_CARD.md).
 
-ChatGPT helped draft this appendix. We checked all nine eligible rows and the rate differences against the saved group error table.
+We used generative AI to help draft this appendix. We checked all nine eligible rows and the rate differences against the saved group error table.
